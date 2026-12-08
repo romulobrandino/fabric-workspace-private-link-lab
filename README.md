@@ -35,6 +35,36 @@ The organization needs private inbound connectivity to supported Fabric items,
 including a Lakehouse, Warehouse, SQL analytics endpoint, OneLake, notebooks,
 and pipelines, without exposing workspace traffic to the public internet.
 
+## What is Epic Cogito?
+
+Epic Cogito is Epic's analytics and business intelligence environment. Public
+health-system documentation describes it as the collection of Epic reporting
+tools and data stores used to turn clinical, operational, and financial data
+into dashboards, reports, self-service analysis, and governed metrics.
+
+Commonly referenced components include:
+
+- **Radar** for role-based dashboards and performance monitoring;
+- **Reporting Workbench** for operational and configurable reporting;
+- **SlicerDicer** for self-service exploration of patient populations and
+  trends;
+- **Analytics Catalog** for finding governed reporting content; and
+- **Chronicles, Clarity, and Caboodle** as operational and analytical data
+  stores serving different reporting needs.
+
+Epic's current public healthcare-intelligence material also highlights
+artificial intelligence-assisted workflows, cloud data integration,
+self-service reporting, and peer benchmarking.
+
+Cogito is broader than Microsoft Fabric. This repository addresses one specific
+networking scenario: private customer access to an externally managed Fabric
+workspace used by a Cogito-related cloud analytics solution. It does not claim
+that every Cogito component runs in Fabric or that the private endpoint secures
+the entire Epic electronic health record environment.
+
+Read [Epic Cogito overview](docs/epic-cogito-overview.md) for the tools, data
+stores, use cases, governance model, and relationship to this architecture.
+
 ## Architecture
 
 ```mermaid
@@ -116,6 +146,7 @@ before deployment.
 |-- docs/
 |   |-- architecture.md
 |   |-- deployment.md
+|   |-- epic-cogito-overview.md
 |   |-- interview-talk-track.md
 |   |-- limitations.md
 |   |-- prerequisites.md

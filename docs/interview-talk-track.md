@@ -1,5 +1,14 @@
 # Interview talk track
 
+## Twenty-second Cogito definition
+
+> Epic Cogito is Epic's analytics and business intelligence environment. It
+> combines tools such as Radar, Reporting Workbench, SlicerDicer, and the
+> Analytics Catalog with operational and analytical data stores including
+> Chronicles, Clarity, and Caboodle. Health systems use it to turn clinical,
+> operational, and financial data into governed dashboards, reports, cohorts,
+> and decisions.
+
 ## Thirty-second summary
 
 > The use case is private cross-tenant access from a healthcare customer's

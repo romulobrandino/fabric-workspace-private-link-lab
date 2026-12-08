@@ -12,6 +12,13 @@ This repository uses public Microsoft documentation only.
 - [Workspaces - Set Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/set-network-communication-policy)
 - [Workspaces - Get Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/get-network-communication-policy)
 
+## Public Epic Cogito background
+
+- [Epic Healthcare Intelligence](https://www.epic.com/software/healthcare-intelligence/)
+- [UC Davis Health - Epic Cogito](https://health.ucdavis.edu/data/epic-cogito.html)
+- [University of Iowa - Cogito Data and Analytics](https://epicsupport.sites.uiowa.edu/epic-resources/cogito-data-and-analytics)
+- [Surety Systems - Epic Cogito overview](https://www.suretysystems.com/insights/epic-cogito-unlocking-the-power-of-healthcare-analytics-for-better-care/)
+
 ## Azure Private Link and DNS
 
 - [What is Azure Private Link?](https://learn.microsoft.com/azure/private-link/private-link-overview)
