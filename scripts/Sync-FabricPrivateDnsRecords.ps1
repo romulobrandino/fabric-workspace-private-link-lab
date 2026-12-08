@@ -6,8 +6,12 @@ param(
     [Parameter(Mandatory)]
     [string]$PrivateEndpointName,
 
+    [string]$PrivateEndpointSubscriptionId,
+
     [Parameter(Mandatory)]
     [string]$PrivateDnsZoneResourceGroup,
+
+    [string]$PrivateDnsZoneSubscriptionId,
 
     [string]$PrivateDnsZoneName = 'privatelink.fabric.microsoft.com',
 
@@ -23,20 +27,58 @@ if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
     throw 'Azure CLI was not found. Install Azure CLI and authenticate before running this script.'
 }
 
-$zoneJson = az network private-dns zone show `
-    --resource-group $PrivateDnsZoneResourceGroup `
-    --name $PrivateDnsZoneName `
-    --output json
+$privateEndpointSubscriptionArguments = @()
+if ($PrivateEndpointSubscriptionId) {
+    $privateEndpointSubscriptionArguments = @(
+        '--subscription'
+        $PrivateEndpointSubscriptionId
+    )
+}
+
+$privateDnsZoneSubscriptionArguments = @()
+if ($PrivateDnsZoneSubscriptionId) {
+    $privateDnsZoneSubscriptionArguments = @(
+        '--subscription'
+        $PrivateDnsZoneSubscriptionId
+    )
+}
+
+$zoneShowArguments = @(
+    'network'
+    'private-dns'
+    'zone'
+    'show'
+    '--resource-group'
+    $PrivateDnsZoneResourceGroup
+    '--name'
+    $PrivateDnsZoneName
+) + $privateDnsZoneSubscriptionArguments + @(
+    '--output'
+    'json'
+)
+
+$zoneJson = & az @zoneShowArguments
 
 if ($LASTEXITCODE -ne 0) {
     throw "Private DNS zone '$PrivateDnsZoneName' was not found in resource group '$PrivateDnsZoneResourceGroup'."
 }
 
-$configJson = az network private-endpoint show `
-    --resource-group $PrivateEndpointResourceGroup `
-    --name $PrivateEndpointName `
-    --query customDnsConfigs `
-    --output json
+$privateEndpointShowArguments = @(
+    'network'
+    'private-endpoint'
+    'show'
+    '--resource-group'
+    $PrivateEndpointResourceGroup
+    '--name'
+    $PrivateEndpointName
+) + $privateEndpointSubscriptionArguments + @(
+    '--query'
+    'customDnsConfigs'
+    '--output'
+    'json'
+)
+
+$configJson = & az @privateEndpointShowArguments
 
 if ($LASTEXITCODE -ne 0) {
     throw "Unable to read private endpoint '$PrivateEndpointName'."
@@ -106,34 +148,76 @@ foreach ($group in $groupedRecords) {
         "$recordName.$PrivateDnsZoneName",
         'Create or update Fabric private DNS A record'
     )) {
-        az network private-dns record-set a create `
-            --resource-group $PrivateDnsZoneResourceGroup `
-            --zone-name $PrivateDnsZoneName `
-            --name $recordName `
-            --ttl $Ttl `
-            --output none
+        $recordCreateArguments = @(
+            'network'
+            'private-dns'
+            'record-set'
+            'a'
+            'create'
+            '--resource-group'
+            $PrivateDnsZoneResourceGroup
+            '--zone-name'
+            $PrivateDnsZoneName
+            '--name'
+            $recordName
+            '--ttl'
+            $Ttl
+        ) + $privateDnsZoneSubscriptionArguments + @(
+            '--output'
+            'none'
+        )
+
+        & az @recordCreateArguments
 
         if ($LASTEXITCODE -ne 0) {
             throw "Failed to create or update record set '$recordName'."
         }
 
-        $existingJson = az network private-dns record-set a show `
-            --resource-group $PrivateDnsZoneResourceGroup `
-            --zone-name $PrivateDnsZoneName `
-            --name $recordName `
-            --query arecords[].ipv4Address `
-            --output json
+        $recordShowArguments = @(
+            'network'
+            'private-dns'
+            'record-set'
+            'a'
+            'show'
+            '--resource-group'
+            $PrivateDnsZoneResourceGroup
+            '--zone-name'
+            $PrivateDnsZoneName
+            '--name'
+            $recordName
+        ) + $privateDnsZoneSubscriptionArguments + @(
+            '--query'
+            'arecords[].ipv4Address'
+            '--output'
+            'json'
+        )
+
+        $existingJson = & az @recordShowArguments
 
         $existingAddresses = @($existingJson | ConvertFrom-Json)
 
         foreach ($record in $group.Group) {
             if ($existingAddresses -notcontains $record.IpAddress) {
-                az network private-dns record-set a add-record `
-                    --resource-group $PrivateDnsZoneResourceGroup `
-                    --zone-name $PrivateDnsZoneName `
-                    --record-set-name $recordName `
-                    --ipv4-address $record.IpAddress `
-                    --output none
+                $recordAddArguments = @(
+                    'network'
+                    'private-dns'
+                    'record-set'
+                    'a'
+                    'add-record'
+                    '--resource-group'
+                    $PrivateDnsZoneResourceGroup
+                    '--zone-name'
+                    $PrivateDnsZoneName
+                    '--record-set-name'
+                    $recordName
+                    '--ipv4-address'
+                    $record.IpAddress
+                ) + $privateDnsZoneSubscriptionArguments + @(
+                    '--output'
+                    'none'
+                )
+
+                & az @recordAddArguments
 
                 if ($LASTEXITCODE -ne 0) {
                     throw "Failed to add $($record.IpAddress) to '$recordName'."

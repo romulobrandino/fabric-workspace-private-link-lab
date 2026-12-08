@@ -260,11 +260,32 @@ az deployment group create `
 The Bicep template creates:
 
 - a manual private endpoint connection to the provider resource ID;
-- `privatelink.fabric.microsoft.com`; and
-- a virtual network link to the customer VNet.
+- either a new `privatelink.fabric.microsoft.com` zone or a reference to an
+  existing central zone; and
+- optionally, a virtual network link to the customer VNet with internet
+  fallback enabled.
 
 It does not create DNS A records because Microsoft requires the customer to use
 the records reported by the approved private endpoint.
+
+For an enterprise central-DNS design, set:
+
+```bicep
+param createPrivateDnsZone = false
+param privateDnsZoneSubscriptionId = '<connectivity-subscription-id>'
+param privateDnsZoneResourceGroupName = '<private-dns-resource-group>'
+param privateDnsZoneName = 'privatelink.fabric.microsoft.com'
+param managePrivateDnsVnetLink = true
+param enableInternetFallback = true
+```
+
+`enableInternetFallback = true` applies `NxDomainRedirect` to a link managed by
+the template. This lets Azure retry public recursion when the private zone
+returns `NXDOMAIN` for a different Fabric workspace. If a central DNS team
+already manages the VNet link, set `managePrivateDnsVnetLink = false` and have
+that team verify the link's resolution policy. The template then doesn't deploy
+to or modify the central DNS resource group. Don't create a second link for a
+VNet that is already linked under another name.
 
 ## Phase 3: provider approval
 
@@ -292,16 +313,33 @@ az network private-endpoint show `
   --query customDnsConfigs
 ```
 
-### Step 8: Create the reported records
+### Step 8: Preview and create the reported records
+
+First run the synchronization script without `-Apply`. This is a dry run:
 
 ```powershell
 ./scripts/Sync-FabricPrivateDnsRecords.ps1 `
+  -PrivateEndpointSubscriptionId <private-endpoint-subscription-id> `
   -PrivateEndpointResourceGroup <customer-private-endpoint-resource-group> `
   -PrivateEndpointName <private-endpoint-name> `
-  -PrivateDnsZoneResourceGroup <customer-private-endpoint-resource-group>
+  -PrivateDnsZoneSubscriptionId <private-dns-subscription-id> `
+  -PrivateDnsZoneResourceGroup <private-dns-resource-group>
 ```
 
-Review the proposed changes before using `-Apply`.
+After reviewing the proposed records, apply them:
+
+```powershell
+./scripts/Sync-FabricPrivateDnsRecords.ps1 `
+  -PrivateEndpointSubscriptionId <private-endpoint-subscription-id> `
+  -PrivateEndpointResourceGroup <customer-private-endpoint-resource-group> `
+  -PrivateEndpointName <private-endpoint-name> `
+  -PrivateDnsZoneSubscriptionId <private-dns-subscription-id> `
+  -PrivateDnsZoneResourceGroup <private-dns-resource-group> `
+  -Apply
+```
+
+The subscription parameters can be omitted when both resources are in the
+current Azure CLI subscription.
 
 For corporate clients, configure conditional forwarding to the Azure private
 zone through the customer's approved resolver architecture.
@@ -326,6 +364,22 @@ workspace endpoint, not only the API endpoint.
 ## Phase 5: application and SQL validation
 
 ### Step 10: Validate network connectivity
+
+The Warehouse or SQL analytics endpoint hostname isn't included in the private
+endpoint DNS configuration list. The referenced Microsoft setup guidance
+doesn't publish a separate workspace-level record recipe for that hostname, so
+this lab deliberately doesn't synthesize one. Use the private SQL connection
+string supplied by the provider and inspect its resolution from the customer
+network:
+
+```powershell
+Resolve-DnsName `
+  <provider-supplied-private-link-sql-endpoint>
+```
+
+If it doesn't resolve to the expected private path, stop the change and resolve
+the provider connection-string or DNS-forwarding requirement before denying
+public access.
 
 ```powershell
 ./scripts/Test-FabricPrivateConnectivity.ps1 `
@@ -389,6 +443,18 @@ effect.
 Repeat all private and negative tests after policy propagation.
 
 ## Rollback
+
+Pre-stage and test the rollback operator's network path before setting the
+workspace policy to `Deny`:
+
+- If tenant-level public access is allowed, run the `Allow` command from an
+  approved administrative client that has outbound public access to
+  `api.fabric.microsoft.com`.
+- If tenant-level public access is blocked, run it from a network that has a
+  tenant-level private link and can reach `api.fabric.microsoft.com`.
+- A network with only a workspace-level private link can't get or set the
+  workspace communication policy while tenant-level public access is blocked.
+  It isn't a valid rollback path.
 
 If authorized clients can't reach the workspace:
 

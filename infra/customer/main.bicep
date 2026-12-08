@@ -34,8 +34,23 @@ param requestMessage string = 'Customer private connection request for the appro
 @description('Private DNS zone used by Microsoft Fabric workspace private links.')
 param privateDnsZoneName string = 'privatelink.fabric.microsoft.com'
 
+@description('Create a new Private DNS zone. Set false to use an existing central zone.')
+param createPrivateDnsZone bool = true
+
+@description('Subscription ID containing or receiving the Private DNS zone.')
+param privateDnsZoneSubscriptionId string = subscription().subscriptionId
+
+@description('Resource group containing or receiving the Private DNS zone.')
+param privateDnsZoneResourceGroupName string = resourceGroup().name
+
 @description('Name of the private DNS virtual network link.')
 param privateDnsVnetLinkName string = 'link-${vnetName}'
+
+@description('Create or manage the virtual network link. Set false when a central DNS team already manages the link.')
+param managePrivateDnsVnetLink bool = true
+
+@description('Enable public DNS recursion when the private zone returns NXDOMAIN for another Fabric workspace.')
+param enableInternetFallback bool = true
 
 resource vnet 'Microsoft.Network/virtualNetworks@2024-07-01' existing = {
   name: vnetName
@@ -47,20 +62,35 @@ resource subnet 'Microsoft.Network/virtualNetworks/subnets@2024-07-01' existing 
   parent: vnet
 }
 
-resource privateDnsZone 'Microsoft.Network/privateDnsZones@2020-06-01' = {
-  name: privateDnsZoneName
-  location: 'global'
+var dnsResolutionPolicy = enableInternetFallback ? 'NxDomainRedirect' : 'Default'
+var privateDnsZoneId = resourceId(
+  privateDnsZoneSubscriptionId,
+  privateDnsZoneResourceGroupName,
+  'Microsoft.Network/privateDnsZones',
+  privateDnsZoneName
+)
+
+module newPrivateDns './modules/private-dns-new.bicep' = if (createPrivateDnsZone) {
+  name: 'new-fabric-private-dns-${uniqueString(privateDnsZoneId, vnet.id)}'
+  scope: resourceGroup(privateDnsZoneSubscriptionId, privateDnsZoneResourceGroupName)
+  params: {
+    manageVnetLink: managePrivateDnsVnetLink
+    privateDnsVnetLinkName: privateDnsVnetLinkName
+    privateDnsZoneName: privateDnsZoneName
+    resolutionPolicy: dnsResolutionPolicy
+    vnetId: vnet.id
+  }
 }
 
-resource privateDnsVnetLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
-  name: privateDnsVnetLinkName
-  location: 'global'
-  parent: privateDnsZone
-  properties: {
-    registrationEnabled: false
-    virtualNetwork: {
-      id: vnet.id
-    }
+module existingPrivateDns './modules/private-dns-existing.bicep' = if (!createPrivateDnsZone && managePrivateDnsVnetLink) {
+  name: 'existing-fabric-private-dns-${uniqueString(privateDnsZoneId, vnet.id)}'
+  scope: resourceGroup(privateDnsZoneSubscriptionId, privateDnsZoneResourceGroupName)
+  params: {
+    manageVnetLink: managePrivateDnsVnetLink
+    privateDnsVnetLinkName: privateDnsVnetLinkName
+    privateDnsZoneName: privateDnsZoneName
+    resolutionPolicy: dnsResolutionPolicy
+    vnetId: vnet.id
   }
 }
 
@@ -89,7 +119,9 @@ resource privateEndpoint 'Microsoft.Network/privateEndpoints@2024-07-01' = {
 
 output privateEndpointId string = privateEndpoint.id
 output privateEndpointName string = privateEndpoint.name
-output privateDnsZoneId string = privateDnsZone.id
-output privateDnsZoneName string = privateDnsZone.name
+output privateDnsZoneId string = privateDnsZoneId
+output privateDnsZoneName string = privateDnsZoneName
+output privateDnsVnetLinkManaged bool = managePrivateDnsVnetLink
+output dnsResolutionPolicy string = managePrivateDnsVnetLink ? dnsResolutionPolicy : 'NotManaged'
 output approvalRequired bool = true
 output nextStep string = 'The provider workspace Private Link service owner must approve the pending connection before DNS records are synchronized.'

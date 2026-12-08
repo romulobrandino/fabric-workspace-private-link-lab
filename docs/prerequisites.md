@@ -72,6 +72,10 @@ The provider workspace team must confirm all of the following.
 - [ ] The operator can join the selected subnet.
 - [ ] The operator can create or update private DNS zones and virtual network
   links.
+- [ ] If the zone is in a central subscription, the deployment identity can
+  manage its VNet link, or central DNS owners will manage the link separately.
+- [ ] The identity running DNS synchronization can create and update A records
+  in the selected private DNS zone.
 - [ ] The network allows required client traffic to the private endpoint.
 
 The official Microsoft documentation includes a least-privilege custom-role

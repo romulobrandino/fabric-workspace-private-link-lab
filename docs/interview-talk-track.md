@@ -32,8 +32,9 @@
 > `Microsoft.Fabric/privateLinkServicesForFabric` resource tied to the provider
 > tenant ID and workspace ID.
 >
-> In the customer tenant, I create a private endpoint in an existing governed
-> virtual network. Because the connection is cross-tenant, I use the provider's
+> In the customer tenant, I recommend a private endpoint in an existing
+> governed virtual network and guide the network team through its deployment.
+> Because the connection is cross-tenant, the design uses the provider's
 > Private Link service resource ID and a manual connection targeting the
 > `workspace` subresource. The provider approves that request.
 >
@@ -105,6 +106,6 @@ Draw in this order:
 ## Closing
 
 > My role as an infrastructure Solution Engineer is to make the data platform
-> privately reachable, supportable, and reversible. I coordinate with the
-> Epic/Fabric workspace owner for service-side eligibility and approval, while
-> I own the customer's network, DNS, private endpoint, and validation plan.
+> privately reachable, supportable, and reversible. I guide the customer's
+> network team on the private endpoint, DNS, and validation plan, and I
+> coordinate with the workspace owner on eligibility and approval.

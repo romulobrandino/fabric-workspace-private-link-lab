@@ -28,6 +28,7 @@ This repository uses public Microsoft documentation only.
 - [Azure Private Endpoint DNS configuration](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)
 - [Azure Private DNS](https://learn.microsoft.com/azure/dns/private-dns-overview)
 - [Fallback to internet for Azure Private DNS zones](https://learn.microsoft.com/azure/dns/private-dns-fallback)
+- [Private DNS virtual network links Bicep reference](https://learn.microsoft.com/azure/templates/microsoft.network/privatednszones/virtualnetworklinks?pivots=deployment-language-bicep)
 - [Azure DNS Private Resolver](https://learn.microsoft.com/azure/dns/dns-private-resolver-overview)
 
 ## Fabric REST API and identity

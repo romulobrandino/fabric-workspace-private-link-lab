@@ -181,8 +181,11 @@ Warehouse and SQL analytics endpoints use a different hostname:
 ```
 
 The SQL hostname isn't included in the private endpoint DNS configuration
-list. Use the private SQL connection string supplied by the workspace owner and
-validate it separately.
+list. The referenced Microsoft setup guidance doesn't publish a separate
+workspace-level DNS record recipe for this hostname. This lab therefore doesn't
+invent or automatically create a SQL record. Use the private SQL connection
+string supplied by the workspace owner and validate its name resolution and
+TCP 1433 path separately.
 
 See [Cross-tenant architecture](docs/architecture.md) for workspace-ID
 discovery and the DNS resolution matrix.
@@ -231,7 +234,10 @@ before deployment.
 |   |-- customer/
 |   |   |-- lab-vnet.bicep
 |   |   |-- main.bicep
-|   |   `-- main.bicepparam.example
+|   |   |-- main.bicepparam.example
+|   |   `-- modules/
+|   |       |-- private-dns-existing.bicep
+|   |       `-- private-dns-new.bicep
 |   `-- provider/
 |       `-- fabric-private-link-service.json
 |-- scripts/
@@ -272,7 +278,7 @@ az deployment group create `
 
 The provider shares the resulting resource ID with the customer.
 
-### 2. Customer: create the private endpoint and DNS zone
+### 2. Customer: create the private endpoint and configure Private DNS
 
 Copy the example parameter file and replace every placeholder:
 
@@ -290,6 +296,18 @@ az deployment group create `
 The deployment uses a manual Private Link connection because approval is
 required in the provider tenant.
 
+The example parameters reuse a central
+`privatelink.fabric.microsoft.com` zone in a connectivity subscription. The
+template can instead create a new zone. It can also create or update the VNet
+link with `NxDomainRedirect`, which enables internet fallback when the private
+zone returns `NXDOMAIN` for a different Fabric workspace.
+
+Set `managePrivateDnsVnetLink` to `false` when a central DNS team already owns
+the link. In that mode, the template doesn't deploy to or modify the central
+DNS resource group. If the VNet is already linked under another name, don't
+create a second link; either supply that existing link name for management or
+leave link management to the central team.
+
 ### 3. Provider: approve the connection
 
 The workspace Private Link service owner approves the pending connection in
@@ -297,13 +315,27 @@ Azure. Do not proceed to public-access restriction while approval is pending.
 
 ### 4. Customer: synchronize DNS records
 
-After approval:
+After approval, preview the records reported by the private endpoint:
 
 ```powershell
 ./scripts/Sync-FabricPrivateDnsRecords.ps1 `
+  -PrivateEndpointSubscriptionId <private-endpoint-subscription-id> `
   -PrivateEndpointResourceGroup <resource-group> `
   -PrivateEndpointName <private-endpoint-name> `
-  -PrivateDnsZoneResourceGroup <resource-group>
+  -PrivateDnsZoneSubscriptionId <private-dns-subscription-id> `
+  -PrivateDnsZoneResourceGroup <private-dns-resource-group>
+```
+
+After reviewing the preview, apply the records:
+
+```powershell
+./scripts/Sync-FabricPrivateDnsRecords.ps1 `
+  -PrivateEndpointSubscriptionId <private-endpoint-subscription-id> `
+  -PrivateEndpointResourceGroup <resource-group> `
+  -PrivateEndpointName <private-endpoint-name> `
+  -PrivateDnsZoneSubscriptionId <private-dns-subscription-id> `
+  -PrivateDnsZoneResourceGroup <private-dns-resource-group> `
+  -Apply
 ```
 
 ### 5. Customer: validate the private path

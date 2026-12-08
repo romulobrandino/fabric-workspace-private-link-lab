@@ -202,9 +202,26 @@ Microsoft's cross-tenant procedure requires the customer to:
 
 1. wait for provider approval;
 2. inspect the private endpoint DNS configuration;
-3. create or use `privatelink.fabric.microsoft.com`;
+3. create or reuse `privatelink.fabric.microsoft.com`;
 4. create the listed A records; and
 5. link or forward the zone to every client network that requires access.
+
+Enterprise environments commonly host the zone centrally in a connectivity
+subscription. The customer template supports both models:
+
+- create a zone in the selected DNS resource group; or
+- reuse an existing central zone, with optional VNet-link management.
+
+When the template manages the link, internet fallback is enabled by default
+with `resolutionPolicy: 'NxDomainRedirect'`. Microsoft documents this policy
+for API version `2024-06-01` or later. It retries public recursion when a
+Private Link zone returns `NXDOMAIN`, which prevents the Fabric zone from
+breaking resolution for public or private workspaces that don't have records
+in the linked zone.
+
+If a central team already manages the VNet link, the deployment leaves it
+unchanged and that team must confirm the fallback policy. A VNet shouldn't be
+linked twice to the same zone under different link names.
 
 For hybrid clients, a common design is:
 

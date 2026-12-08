@@ -67,6 +67,10 @@ mode, or cross-workspace operation is supported.
 - The hostname includes `z{xy}`, where `{xy}` is derived from the workspace ID.
 - The SQL hostname isn't included in the private endpoint DNS configuration
   list, so it requires explicit validation.
+- The referenced Microsoft setup guidance doesn't publish a separate
+  workspace-level A-record recipe for the SQL hostname. This lab doesn't
+  generate a guessed record; the provider-supplied private connection string
+  and its DNS path are a deployment go/no-go check.
 - All SQL analytics endpoints and Warehouses in a workspace share the same
   Tabular Data Stream hostname.
 
@@ -151,7 +155,9 @@ endpoints and source firewalls are a separate design.
 - A private endpoint for another workspace doesn't provide private access to
   this workspace.
 - Internet fallback must be designed explicitly where mixed public/private
-  Fabric access is required.
+  Fabric access is required. The template uses `NxDomainRedirect` when it owns
+  the VNet link; central DNS owners must configure or approve equivalent
+  behavior.
 - Proxies and traffic interceptors, including cloud security proxies, can send
   requests through an unexpected regional egress and cause
   `RequestDeniedByInboundPolicy`.
