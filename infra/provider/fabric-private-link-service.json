@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Creates the provider-owned Private Link service resource for one Microsoft Fabric workspace."
+  },
+  "parameters": {
+    "fabricPrivateLinkServiceName": {
+      "type": "string",
+      "minLength": 1,
+      "metadata": {
+        "description": "Azure resource name for the Fabric workspace Private Link service."
+      }
+    },
+    "tenantId": {
+      "type": "string",
+      "metadata": {
+        "description": "Microsoft Entra tenant ID that owns the Fabric workspace."
+      }
+    },
+    "workspaceId": {
+      "type": "string",
+      "metadata": {
+        "description": "Fabric workspace ID, including dashes."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Fabric/privateLinkServicesForFabric",
+      "apiVersion": "2024-06-01",
+      "name": "[parameters('fabricPrivateLinkServiceName')]",
+      "location": "global",
+      "properties": {
+        "tenantId": "[parameters('tenantId')]",
+        "workspaceId": "[parameters('workspaceId')]"
+      }
+    }
+  ],
+  "outputs": {
+    "privateLinkServiceResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Fabric/privateLinkServicesForFabric', parameters('fabricPrivateLinkServiceName'))]"
+    },
+    "workspaceId": {
+      "type": "string",
+      "value": "[parameters('workspaceId')]"
+    }
+  }
+}

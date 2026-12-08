@@ -1,0 +1,77 @@
+name: Validate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      - name: Build customer Bicep templates
+        shell: pwsh
+        run: |
+          az bicep build --file infra/customer/main.bicep
+          az bicep build --file infra/customer/lab-vnet.bicep
+          Copy-Item `
+            infra/customer/main.bicepparam.example `
+            infra/customer/main.bicepparam
+          try {
+            az bicep build-params `
+              --file infra/customer/main.bicepparam `
+              --stdout | Out-Null
+          }
+          finally {
+            Remove-Item infra/customer/main.bicepparam -Force
+          }
+
+      - name: Validate provider ARM template JSON
+        run: python -m json.tool infra/provider/fabric-private-link-service.json > /dev/null
+
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $errors = @()
+          Get-ChildItem scripts -Filter '*.ps1' | ForEach-Object {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName,
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) | Out-Null
+            $errors += $parseErrors
+          }
+
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            throw "$($errors.Count) PowerShell parse error(s) found."
+          }
+
+      - name: Lint Markdown
+        run: npx --yes markdownlint-cli2@0.18.1
+
+      - name: Reject source documents
+        shell: pwsh
+        run: |
+          $sourceDocuments = @(
+            git ls-files '*.pdf' '*.docx' '*.pptx' '*.xlsx'
+          )
+
+          if ($sourceDocuments.Count -gt 0) {
+            $sourceDocuments | ForEach-Object { Write-Error $_ }
+            throw 'Source documents must not be committed to this public repository.'
+          }

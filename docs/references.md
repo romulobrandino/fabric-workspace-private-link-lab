@@ -1,0 +1,38 @@
+# Public references
+
+This repository uses public Microsoft documentation only.
+
+## Microsoft Fabric workspace networking
+
+- [Manage admin access to workspace inbound access protection settings](https://learn.microsoft.com/fabric/security/security-workspace-enable-inbound-access-protection)
+- [Workspace-level private links in Microsoft Fabric](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview)
+- [Supported scenarios and limitations for workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support)
+- [Set up and use workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-set-up)
+- [Cross-tenant connections using workspace-level private links](https://learn.microsoft.com/fabric/security/security-cross-tenant-communication)
+- [Workspaces - Set Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/set-network-communication-policy)
+- [Workspaces - Get Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/get-network-communication-policy)
+
+## Azure Private Link and DNS
+
+- [What is Azure Private Link?](https://learn.microsoft.com/azure/private-link/private-link-overview)
+- [Azure Private Endpoint DNS configuration](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)
+- [Azure Private DNS](https://learn.microsoft.com/azure/dns/private-dns-overview)
+- [Fallback to internet for Azure Private DNS zones](https://learn.microsoft.com/azure/dns/private-dns-fallback)
+- [Azure DNS Private Resolver](https://learn.microsoft.com/azure/dns/dns-private-resolver-overview)
+
+## Fabric REST API and identity
+
+- [Microsoft Fabric REST API overview](https://learn.microsoft.com/rest/api/fabric/articles/)
+- [Microsoft Fabric API quickstart](https://learn.microsoft.com/rest/api/fabric/articles/get-started/fabric-api-quickstart)
+- [Microsoft identity platform access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens)
+
+## Source-use statement
+
+The following private source files were intentionally excluded from this public
+project:
+
+- Epic Galaxy Cogito Cloud setup and support material; and
+- internal or customer-specific Fabric networking documents.
+
+Do not copy restricted text, screenshots, identifiers, connection strings, or
+customer implementation details into this repository.

@@ -1,0 +1,29 @@
+# Local deployment parameters
+*.bicepparam
+!*.bicepparam.example
+
+# Azure CLI and PowerShell output
+*.log
+*.tmp
+*.local.json
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated Bicep artifacts
+infra/**/*.json
+!infra/provider/fabric-private-link-service.json
+
+# Source documents are intentionally excluded from this public reference
+*.pdf
+*.docx
+*.pptx
+*.xlsx
