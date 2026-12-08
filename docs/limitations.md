@@ -4,6 +4,9 @@ This summary reflects public Microsoft documentation reviewed on
 December 8, 2026. Fabric capabilities evolve; verify the source documentation
 before every production change.
 
+For the complete item-by-item table and Microsoft documentation index, see
+[Microsoft Fabric workspace Private Link support matrix](fabric-private-link-support-matrix.md).
+
 ## Capacity and workspace requirements
 
 | Area | Current behavior |

@@ -220,6 +220,7 @@ before deployment.
 |   |-- cross-tenant-identity.md
 |   |-- deployment.md
 |   |-- epic-cogito-overview.md
+|   |-- fabric-private-link-support-matrix.md
 |   |-- interview-talk-track.md
 |   |-- limitations.md
 |   |-- prerequisites.md
@@ -347,6 +348,10 @@ store credentials.
 Workspace-level private links have significant workload limitations. At the
 time of this review:
 
+- Supported item types include Lakehouse, SQL analytics endpoint, OneLake,
+  Notebook, Spark, Warehouse, Data Factory Pipeline, Copy Job, Dataflows Gen2,
+  supported mirrored databases, Eventstream, Eventhouse, Activator, and Data
+  Agent.
 - Power BI semantic models aren't supported.
 - Deployment pipelines aren't supported.
 - Item sharing links aren't supported after restriction.
@@ -359,6 +364,9 @@ time of this review:
 
 Read [Supported scenarios and limitations](docs/limitations.md) before using
 this pattern.
+Use the detailed
+[Microsoft Fabric Private Link support matrix](docs/fabric-private-link-support-matrix.md)
+for item-level support, caveats, limits, errors, and Microsoft documentation.
 
 ## Security
 

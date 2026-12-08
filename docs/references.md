@@ -7,6 +7,7 @@ This repository uses public Microsoft documentation only.
 - [Manage admin access to workspace inbound access protection settings](https://learn.microsoft.com/fabric/security/security-workspace-enable-inbound-access-protection)
 - [Workspace-level private links in Microsoft Fabric](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview)
 - [Supported scenarios and limitations for workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support)
+- [Repository support matrix derived from Microsoft documentation](fabric-private-link-support-matrix.md)
 - [Set up and use workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-set-up)
 - [Cross-tenant connections using workspace-level private links](https://learn.microsoft.com/fabric/security/security-cross-tenant-communication)
 - [Cross-tenant access for Fabric data warehouses](https://learn.microsoft.com/fabric/enterprise/cross-tenant-access)
