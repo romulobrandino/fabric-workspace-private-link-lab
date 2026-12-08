@@ -74,6 +74,28 @@ flowchart TB
 
 </details>
 
+## Microsoft reference: four workspace access models
+
+![Microsoft Fabric workspace-level Private Link scenarios](https://learn.microsoft.com/en-us/fabric/security/media/security-workspace-level-private-links-overview/workspace-level-private-links-scenario-intro-diagram.png)
+
+The Microsoft diagram shows:
+
+- **Workspace 1:** inbound public access is restricted. Clients in VNet A and
+  VNet B use separate workspace-level private endpoints.
+- **Workspace 2:** inbound public access is restricted. Clients in VNet B use a
+  workspace-level private endpoint.
+- **Workspace 3:** public and private access are both available. Microsoft
+  recommends this only for testing because it doesn't provide complete inbound
+  network protection.
+- **Workspace 4:** public access remains available and no workspace-level
+  private endpoint is configured.
+
+The Cogito pattern in this repository targets the Workspace 1 or Workspace 2
+model.
+
+Source:
+[Workspace-level private links in Microsoft Fabric](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview)
+
 ## Ownership boundaries
 
 | Component | Owner | Responsibility |
@@ -122,6 +144,41 @@ The documented forms include:
 
 The repository script `Get-FabricWorkspaceFqdns.ps1` constructs these names
 without sending identifiers anywhere.
+
+### Find the workspace ID
+
+Open the workspace in the Fabric portal and copy the GUID following
+`/groups/`:
+
+```text
+https://app.fabric.microsoft.com/groups/<WORKSPACE_ID>/?experience=fabric-developer
+```
+
+The equivalent Power BI portal address might appear as:
+
+```text
+https://app.powerbi.com/groups/<WORKSPACE_ID>/?experience=fabric-developer
+```
+
+The workspace ID can also be retrieved through the Fabric **List Workspaces**
+or **Get Workspace** API.
+
+### Workspace FQDN resolution behavior
+
+| Environment | Expected resolution |
+|---|---|
+| No Private Link | Public IP address |
+| Tenant-level Private Link | Private IP from the tenant-level configuration |
+| Matching workspace-level Private Link | Private IP associated with that workspace endpoint |
+| Matching tenant and workspace links in the same VNet | Workspace-level private IP |
+| Private Link for another workspace | Public IP only when internet fallback is enabled; otherwise resolution fails |
+
+A workspace-specific FQDN can access only its associated workspace. It doesn't
+provide access to capacities, unrelated workspaces, or tenant-wide resources.
+
+The workspace ID must be dashless in the hostname, and `z{xy}` must contain the
+correct first two characters of the workspace ID. An incorrect hostname won't
+resolve to the intended private endpoint.
 
 ## SQL endpoint path
 

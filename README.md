@@ -115,9 +115,30 @@ where the Fabric workspace resides.
 See [Architecture](docs/architecture.md) for the trust boundaries, traffic
 flow, DNS design, and hybrid network considerations.
 
+### Microsoft reference: workspace access models
+
+![Microsoft Fabric workspace-level Private Link scenarios](https://learn.microsoft.com/en-us/fabric/security/media/security-workspace-level-private-links-overview/workspace-level-private-links-scenario-intro-diagram.png)
+
+The Microsoft reference diagram illustrates:
+
+- **Workspace 1:** public access denied; VNet A and VNet B connect privately;
+- **Workspace 2:** public access denied; VNet B connects privately;
+- **Workspace 3:** public and private access allowed for testing only; and
+- **Workspace 4:** public access allowed with no workspace private endpoint.
+
+For the Cogito scenario, use the **Workspace 1 or Workspace 2** model: validate
+the customer private endpoint and DNS first, then have the Epic/Fabric
+workspace owner deny public inbound access.
+
+Source:
+[Workspace-level private links in Microsoft Fabric](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview)
+
 ## Deployment flow
 
-1. **Provider tenant:** verify workspace compatibility and Fabric capacity.
+0. **Customer and provider:** configure Fabric cross-tenant identity access,
+   consent, service principals, and Warehouse authorization.
+1. **Provider tenant:** identify the Fabric workspace ID and verify
+   compatibility and F capacity.
 2. **Provider tenant:** enable the tenant control for workspace inbound network
    rules.
 3. **Provider tenant:** create
@@ -131,6 +152,40 @@ flow, DNS design, and hybrid network considerations.
    private validation and an agreed rollback plan.
 
 Detailed instructions are in [Deployment](docs/deployment.md).
+Complete [Step 0: Cross-tenant identity access](docs/cross-tenant-identity.md)
+before restricting workspace networking.
+
+## Connecting to the workspace
+
+Workspace-level Private Link uses workspace-specific fully qualified domain
+names:
+
+```text
+https://{workspaceId}.z{xy}.w.api.fabric.microsoft.com
+https://{workspaceId}.z{xy}.c.fabric.microsoft.com
+https://{workspaceId}.z{xy}.onelake.fabric.microsoft.com
+https://{workspaceId}.z{xy}.dfs.fabric.microsoft.com
+https://{workspaceId}.z{xy}.blob.fabric.microsoft.com
+```
+
+Where:
+
+- `{workspaceId}` is the workspace ID without dashes;
+- `z` is literal; and
+- `{xy}` is the first two characters of the workspace ID.
+
+Warehouse and SQL analytics endpoints use a different hostname:
+
+```text
+{tenantGuid}-{workspaceGuid}.z{xy}.datawarehouse.fabric.microsoft.com
+```
+
+The SQL hostname isn't included in the private endpoint DNS configuration
+list. Use the private SQL connection string supplied by the workspace owner and
+validate it separately.
+
+See [Cross-tenant architecture](docs/architecture.md) for workspace-ID
+discovery and the DNS resolution matrix.
 
 ## Prerequisites
 
@@ -162,6 +217,7 @@ before deployment.
 |   `-- README.md
 |-- docs/
 |   |-- architecture.md
+|   |-- cross-tenant-identity.md
 |   |-- deployment.md
 |   |-- epic-cogito-overview.md
 |   |-- interview-talk-track.md
@@ -186,6 +242,17 @@ before deployment.
 ```
 
 ## Quick start
+
+### 0. Configure cross-tenant identity access
+
+Complete the customer consent and provider authorization process in
+[Step 0: Cross-tenant identity access](docs/cross-tenant-identity.md).
+
+Use the placeholder below in all public files:
+
+```text
+<epic-provider-tenant-id>
+```
 
 ### 1. Provider: create the workspace Private Link service
 

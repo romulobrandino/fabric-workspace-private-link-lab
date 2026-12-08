@@ -13,7 +13,10 @@
 
 > The use case is private cross-tenant access from a healthcare customer's
 > Azure network to an Epic-managed Microsoft Fabric workspace used for Cogito
-> analytics. The provider creates a workspace-specific Fabric Private Link
+> analytics. Step zero is identity: the customer consents to Fabric
+> cross-tenant Warehouse access, and Epic grants the approved customer
+> principals permission in the provider tenant. The provider then creates a
+> workspace-specific Fabric Private Link
 > service. The customer creates a private endpoint and private DNS records in
 > its own tenant. Epic approves the connection, the customer validates the
 > workspace and SQL endpoint privately, and only then does the workspace owner

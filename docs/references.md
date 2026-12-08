@@ -9,6 +9,8 @@ This repository uses public Microsoft documentation only.
 - [Supported scenarios and limitations for workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support)
 - [Set up and use workspace-level private links](https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-set-up)
 - [Cross-tenant connections using workspace-level private links](https://learn.microsoft.com/fabric/security/security-cross-tenant-communication)
+- [Cross-tenant access for Fabric data warehouses](https://learn.microsoft.com/fabric/enterprise/cross-tenant-access)
+- [Cross-tenant access for providers](https://learn.microsoft.com/fabric/enterprise/cross-tenant-access-for-providers)
 - [Workspaces - Set Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/set-network-communication-policy)
 - [Workspaces - Get Network Communication Policy](https://learn.microsoft.com/rest/api/fabric/core/workspaces/get-network-communication-policy)
 
@@ -29,6 +31,7 @@ This repository uses public Microsoft documentation only.
 
 ## Fabric REST API and identity
 
+- [Explore the Microsoft Entra admin center](https://learn.microsoft.com/entra/fundamentals/entra-admin-center?view=o365-worldwide#explore-the-microsoft-entra-admin-center)
 - [Microsoft Fabric REST API overview](https://learn.microsoft.com/rest/api/fabric/articles/)
 - [Microsoft Fabric API quickstart](https://learn.microsoft.com/rest/api/fabric/articles/get-started/fabric-api-quickstart)
 - [Microsoft identity platform access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens)

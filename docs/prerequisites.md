@@ -4,12 +4,17 @@ This design crosses two Microsoft Entra tenants. It succeeds only when the
 Fabric workspace owner and the customer Azure network team coordinate the
 change.
 
+Complete [Step 0: Cross-tenant identity access](cross-tenant-identity.md)
+before treating network connectivity as sufficient.
+
 ## Terminology
 
-- **Provider tenant:** the tenant that owns the Fabric workspace used by the
-  Cogito-related solution.
-- **Customer tenant:** the tenant that owns the client network and Azure
+- **Tenant A - Healthcare Customer:** owns customer identities, consent,
+  Conditional Access, multifactor authentication, networking, DNS, and the
   private endpoint.
+- **Tenant B - Epic Provider:** owns the Fabric workspace, Warehouse
+  permissions, provider service principals, and workspace Private Link
+  service.
 - **Workspace Private Link service:** the
   `Microsoft.Fabric/privateLinkServicesForFabric` Azure resource associated
   one-to-one with the Fabric workspace.
@@ -98,6 +103,11 @@ organization's governance process supports it.
 
 Private Link does not provide authorization.
 
+- [ ] Epic confirmed that it is onboarded as a supported Fabric cross-tenant
+  Warehouse provider.
+- [ ] The customer reviewed the provider relationship and consent implications.
+- [ ] The customer administrator can complete the documented Fabric
+  cross-tenant consent procedure.
 - [ ] Customer users or applications have identities accepted by the provider
   tenant.
 - [ ] Cross-tenant access or business-to-business collaboration policies allow

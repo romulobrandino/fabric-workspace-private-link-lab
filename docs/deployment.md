@@ -3,7 +3,32 @@
 This runbook separates provider and customer responsibilities. Replace every
 placeholder locally; never commit real identifiers.
 
-## Phase 0: preflight
+## Step 0: Configure cross-tenant identity access
+
+Before creating the network path, complete
+[Cross-tenant identity access](cross-tenant-identity.md).
+
+At minimum:
+
+1. **Tenant B - Epic Provider** confirms that it is onboarded for Fabric
+   cross-tenant Warehouse access.
+2. Epic privately supplies the provider tenant ID using the placeholder
+   `<epic-provider-tenant-id>` in public material.
+3. **Tenant A - Healthcare Customer** configures users, groups, Conditional
+   Access, and multifactor authentication.
+4. The customer grants cross-tenant consent using the documented Fabric API.
+5. Fabric creates the corresponding provider-side service principals.
+6. Epic grants the approved principals Warehouse permissions.
+7. Epic supplies the workspace-private SQL connection string.
+8. The customer validates Microsoft Entra authentication and authorization.
+
+Supporting Microsoft documentation:
+
+- [Cross-tenant access for Fabric data warehouses](https://learn.microsoft.com/fabric/enterprise/cross-tenant-access)
+- [Cross-tenant access for providers](https://learn.microsoft.com/fabric/enterprise/cross-tenant-access-for-providers)
+- [Microsoft Entra admin center](https://learn.microsoft.com/entra/fundamentals/entra-admin-center?view=o365-worldwide#explore-the-microsoft-entra-admin-center)
+
+## Phase 0: network preflight
 
 Complete [Prerequisites](prerequisites.md) and review
 [Limitations](limitations.md).
@@ -22,7 +47,50 @@ Capture a change record containing:
 
 ## Phase 1: provider tenant preparation
 
-### 1. Enable workspace inbound rules
+### Step 1: Create or identify the Fabric workspace
+
+Open:
+
+```text
+https://app.fabric.microsoft.com/
+```
+
+The workspace must use an F SKU Fabric capacity.
+
+The workspace ID appears after `/groups/` in the workspace URL:
+
+```text
+https://app.fabric.microsoft.com/groups/<WORKSPACE_ID>/?experience=fabric-developer
+```
+
+The equivalent Power BI portal address might appear as:
+
+```text
+https://app.powerbi.com/groups/<WORKSPACE_ID>/?experience=fabric-developer
+```
+
+Example:
+
+```text
+https://app.fabric.microsoft.com/groups/12345678-90ab-cdef-1234-567890abcdef/?experience=fabric-developer
+```
+
+Workspace ID:
+
+```text
+12345678-90ab-cdef-1234-567890abcdef
+```
+
+Epic securely supplies:
+
+- Fabric provider tenant ID;
+- Fabric workspace ID;
+- provider approval contact; and
+- the Private Link service resource ID created in Step 2.
+
+Never commit the actual values.
+
+### Enable workspace inbound rules
 
 A Fabric administrator enables:
 
@@ -35,7 +103,7 @@ Admin portal
 
 Microsoft documents that tenant-setting changes can take up to 15 minutes.
 
-### 2. Verify workspace compatibility
+### Verify workspace compatibility
 
 Confirm:
 
@@ -48,7 +116,7 @@ Confirm:
 Do not use a production workspace as the first test if its eligibility is
 uncertain.
 
-### 3. Register the Fabric provider
+### Register the Fabric resource provider
 
 Run in the provider Azure subscription:
 
@@ -61,7 +129,55 @@ az provider register `
 Microsoft recommends re-registering `Microsoft.Fabric` when workspace-level
 private links are configured for the first time in a tenant.
 
-### 4. Create the workspace Private Link service
+### Step 2: Create the Private Link service in Azure
+
+This step occurs in an Azure subscription associated with **Tenant B - Epic
+Provider**, the same Microsoft Entra tenant that owns the Fabric workspace.
+
+In the Azure portal:
+
+1. Search for **Deploy a custom template**.
+2. Select **Build your own template in the editor**.
+3. Paste the following Microsoft template:
+
+```json
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {},
+  "resources": [
+    {
+      "type": "Microsoft.Fabric/privateLinkServicesForFabric",
+      "apiVersion": "2024-06-01",
+      "name": "<resource-name>",
+      "location": "global",
+      "properties": {
+        "tenantId": "<tenant-id>",
+        "workspaceId": "<workspace-id>"
+      }
+    }
+  ]
+}
+```
+
+Replace:
+
+| Placeholder | Required value |
+|---|---|
+| `<resource-name>` | Provider Private Link resource name, for example `pl-ehr01-prod` |
+| `<tenant-id>` | Epic/Fabric provider Microsoft Entra tenant ID |
+| `<workspace-id>` | Fabric workspace ID from Step 1 |
+
+The inline `<<---` annotations sometimes used in working notes aren't valid
+JSON and must not be added to the template.
+
+A reusable parameterized equivalent is stored at:
+
+```text
+infra/provider/fabric-private-link-service.json
+```
+
+It can also be deployed with Azure CLI:
 
 ```powershell
 az deployment group create `
@@ -83,11 +199,15 @@ $providerPlsId = az deployment group show `
   --output tsv
 ```
 
+Enable **Show hidden resources** in the Azure resource group if the resource
+isn't visible. Copy the complete
+`Microsoft.Fabric/privateLinkServicesForFabric` resource ID.
+
 Share the resource ID with the customer through an approved secure channel.
 
 ## Phase 2: customer tenant preparation
 
-### 5. Register the Fabric provider
+### Step 3: Register the Fabric provider
 
 ```powershell
 az provider register `
@@ -95,7 +215,7 @@ az provider register `
   --wait
 ```
 
-### 6. Prepare the virtual network
+### Step 4: Prepare the virtual network
 
 Use an existing governed virtual network whenever possible. The selected
 subnet should:
@@ -118,7 +238,7 @@ az deployment group create `
 
 The lab template does not deploy a virtual machine or Bastion.
 
-### 7. Create the customer private endpoint
+### Step 5: Create the customer private endpoint
 
 Copy and edit the example parameters:
 
@@ -148,7 +268,7 @@ the records reported by the approved private endpoint.
 
 ## Phase 3: provider approval
 
-### 8. Approve the pending connection
+### Step 6: Approve the pending connection
 
 The provider Private Link service owner:
 
@@ -161,7 +281,7 @@ Record the approval time and approver in the change record.
 
 ## Phase 4: customer DNS
 
-### 9. Inspect private endpoint DNS configuration
+### Step 7: Inspect private endpoint DNS configuration
 
 Wait until the connection state is `Approved`, then inspect:
 
@@ -172,7 +292,7 @@ az network private-endpoint show `
   --query customDnsConfigs
 ```
 
-### 10. Create the reported records
+### Step 8: Create the reported records
 
 ```powershell
 ./scripts/Sync-FabricPrivateDnsRecords.ps1 `
@@ -186,7 +306,7 @@ Review the proposed changes before using `-Apply`.
 For corporate clients, configure conditional forwarding to the Azure private
 zone through the customer's approved resolver architecture.
 
-### 11. Validate name resolution
+### Step 9: Validate name resolution
 
 ```powershell
 ./scripts/Get-FabricWorkspaceFqdns.ps1 `
@@ -205,7 +325,7 @@ workspace endpoint, not only the API endpoint.
 
 ## Phase 5: application and SQL validation
 
-### 12. Validate network connectivity
+### Step 10: Validate network connectivity
 
 ```powershell
 ./scripts/Test-FabricPrivateConnectivity.ps1 `
@@ -222,7 +342,7 @@ Validate:
 - authentication in the provider tenant; and
 - authorization to the required Fabric items.
 
-### 13. Perform a negative test
+### Step 11: Perform a negative test
 
 From a client outside the approved network:
 
@@ -232,7 +352,7 @@ From a client outside the approved network:
 
 ## Phase 6: deny public workspace access
 
-### 14. Confirm the go/no-go checklist
+### Step 12: Confirm the go/no-go checklist
 
 - [ ] Private endpoint approved.
 - [ ] All required DNS records resolve privately.
@@ -242,7 +362,7 @@ From a client outside the approved network:
 - [ ] Unapproved client test is ready.
 - [ ] Provider rollback operator is present.
 
-### 15. Set the communication policy
+### Step 13: Set the communication policy
 
 Provider portal method:
 
@@ -264,7 +384,7 @@ Provider API method:
 Microsoft states that the workspace setting can take up to 30 minutes to take
 effect.
 
-### 16. Repeat validation
+### Step 14: Repeat validation
 
 Repeat all private and negative tests after policy propagation.
 
