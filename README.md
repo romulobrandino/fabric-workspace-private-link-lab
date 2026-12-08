@@ -67,6 +67,17 @@ stores, use cases, governance model, and relationship to this architecture.
 
 ## Architecture
 
+![Epic Cogito Cloud cross-tenant private connectivity](assets/architecture.svg)
+
+[Open the editable SVG](assets/architecture.svg) |
+[Open the high-resolution PNG](assets/architecture.png)
+
+The diagram uses official Microsoft Azure and Microsoft Fabric architecture
+icons under Microsoft's permitted architecture-diagram use.
+
+<details>
+<summary>Accessible text-flow fallback</summary>
+
 ```mermaid
 flowchart LR
     subgraph Customer["Customer Microsoft Entra tenant"]
@@ -94,6 +105,8 @@ flowchart LR
     PE -->|"Azure Private Link<br/>Provider approval required"| PLS
     Client -. "Microsoft Entra authentication<br/>and Fabric permissions" .-> WS
 ```
+
+</details>
 
 Private Link provides the network path. It does not grant access to data.
 Users and applications must authenticate and have permission in the tenant
@@ -143,6 +156,10 @@ before deployment.
 ```text
 .
 |-- README.md
+|-- assets/
+|   |-- architecture.png
+|   |-- architecture.svg
+|   `-- README.md
 |-- docs/
 |   |-- architecture.md
 |   |-- deployment.md

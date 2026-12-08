@@ -13,7 +13,20 @@ This pattern fits a managed analytics service in which:
 - both organizations maintain separate Microsoft Entra tenants; and
 - the customer needs private access to supported workspace resources.
 
-## Logical architecture
+## Architecture diagram
+
+![Epic Cogito Cloud cross-tenant private connectivity](../assets/architecture.svg)
+
+[Open the editable SVG](../assets/architecture.svg) |
+[Open the high-resolution PNG](../assets/architecture.png)
+
+The blue path represents customer-controlled private networking. The purple
+dashed lane represents Microsoft Entra authentication and Fabric authorization,
+which remain separate from network connectivity. The orange and red callouts
+identify scope and change-safety guardrails.
+
+<details>
+<summary>Accessible text-flow fallback</summary>
 
 ```mermaid
 flowchart TB
@@ -58,6 +71,8 @@ flowchart TB
     App --> ER
     Nic -->|"Microsoft backbone<br/>provider approval"| PLS
 ```
+
+</details>
 
 ## Ownership boundaries
 

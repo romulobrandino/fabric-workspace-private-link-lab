@@ -61,6 +61,22 @@ jobs:
             throw "$($errors.Count) PowerShell parse error(s) found."
           }
 
+      - name: Validate architecture assets
+        shell: pwsh
+        run: |
+          [xml](Get-Content assets/architecture.svg -Raw) | Out-Null
+
+          $png = [System.IO.File]::ReadAllBytes(
+            (Resolve-Path assets/architecture.png)
+          )
+          $pngSignature = [byte[]](137, 80, 78, 71, 13, 10, 26, 10)
+
+          for ($index = 0; $index -lt $pngSignature.Length; $index++) {
+            if ($png[$index] -ne $pngSignature[$index]) {
+              throw 'architecture.png is not a valid PNG file.'
+            }
+          }
+
       - name: Lint Markdown
         run: npx --yes markdownlint-cli2@0.18.1
 
